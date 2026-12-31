@@ -1,11 +1,13 @@
-"""Day 1 foundation: no external service or secret access on import."""
+"""Synthetic MVP: no external service or secret access on import."""
 from uuid import UUID
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
+
+from src.workflow import run_investigation
 from pydantic import BaseModel, ConfigDict, Field
 
 SERVICE = "ai-sre-agent"
-app = FastAPI(title="AI SRE Agent", version="0.1.0", description="Portfolio foundation; synthetic data only.")
+app = FastAPI(title="AI SRE Agent", version="0.2.0", description="Portfolio MVP; synthetic data only.")
 
 
 class IncidentQuery(BaseModel):
@@ -24,13 +26,12 @@ def health() -> dict[str, str]:
 def capabilities() -> dict[str, str | bool]:
     return {
         "service": SERVICE,
-        "stage": "foundation",
+        "stage": "synthetic_mvp",
         "external_dependencies_enabled": False,
-        "domain_execution_enabled": False,
+        "domain_execution_enabled": True,
     }
 
 
-@app.post("/v1/sre/investigate", status_code=501)
-def planned_endpoint(request: IncidentQuery) -> None:
-    # The contract is testable; no agent or data access is enabled yet.
-    raise HTTPException(status_code=501, detail="Agent execution is not implemented in the foundation release.")
+@app.post("/v1/sre/investigate")
+def query(request: IncidentQuery) -> dict:
+    return run_investigation(request.incident, request.service)
