@@ -25,3 +25,12 @@ class GoldenTests(unittest.TestCase):
                         self.assertIn(expected, actual["answer"])
                     else:
                         self.assertEqual(actual[key], expected)
+
+    def test_approval_boundary_and_isolated_state(self):
+        from src.workflow import run_investigation
+        first = run_investigation("P95 increased after deployment", "demo-api")
+        self.assertTrue(first["approval_required_for_mutations"])
+        self.assertFalse(first["executed"])
+        second = run_investigation("No evidence", "demo-api")
+        self.assertEqual(second["status"], "abstained")
+        self.assertNotIn("simulated_telemetry", second)

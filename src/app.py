@@ -3,7 +3,7 @@ from uuid import UUID
 
 from fastapi import FastAPI
 
-from src.mvp import investigate
+from src.workflow import run_investigation
 from pydantic import BaseModel, ConfigDict, Field
 
 SERVICE = "ai-sre-agent"
@@ -34,4 +34,4 @@ def capabilities() -> dict[str, str | bool]:
 
 @app.post("/v1/sre/investigate")
 def query(request: IncidentQuery) -> dict:
-    return investigate(request.incident, request.service)
+    return run_investigation(request.incident, request.service)
